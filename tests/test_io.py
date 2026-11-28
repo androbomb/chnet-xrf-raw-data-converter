@@ -16,6 +16,68 @@ def _uncal_ds(tmp_path):
     return read_raw(p, n_channels=16)
 
 
+def test_read_infer_type_dispatches_supported_extensions(tmp_path):
+    import xrfraw
+    from xrfraw import read_infer_type
+    from xrfraw.io import write_dataset
+
+    ds = _uncal_ds(tmp_path)
+    for suffix, fmt in ((".npz", "npz"), (".h5", "h5"), (".hdf5", "h5"),
+                        (".ome.tif", "ome"), (".ome.tiff", "ome"), (".fits", "fits")):
+        path = tmp_path / f"scan{suffix}"
+        if fmt == "fits":
+            pytest.importorskip("astropy")
+        write_dataset(ds, path, fmt=fmt)
+        loaded = read_infer_type(path)
+        np.testing.assert_array_equal(loaded.img, ds.img)
+    with pytest.raises(ValueError, match="extension"):
+        read_infer_type(tmp_path / "scan.csv")
+    assert xrfraw.read_infer_type is read_infer_type
+
+
+def test_public_named_npz_h5_read_write_round_trip(tmp_path):
+    import xrfraw
+    from xrfraw import read_h5, read_npz, write_h5, write_npz
+
+    ds = _uncal_ds(tmp_path)
+    for ext, write, read in ((".npz", write_npz, read_npz), (".h5", write_h5, read_h5)):
+        path = tmp_path / f"named{ext}"
+        assert write(ds, path) == path
+        np.testing.assert_array_equal(read(path).img, ds.img)
+    for name in ("write_dataset", "write_npz", "write_h5", "write_ome", "write_fits"):
+        assert callable(getattr(xrfraw, name))
+
+
+def test_named_readers_restore_calibration(tmp_path):
+    from xrfraw import read_h5, read_npz, write_h5, write_npz
+
+    p = tmp_path / "a.txt"
+    write_format_a(p, GRID32, PIXELS)
+    ds = rebin(with_calibration(read_raw(p, n_channels=16), 1.5, -0.25,
+                               provenance="xml"), 2)
+    for ext, write, read in ((".npz", write_npz, read_npz), (".h5", write_h5, read_h5)):
+        path = tmp_path / f"calibrated{ext}"
+        write(ds, path)
+        loaded = read(path)
+        assert loaded.calibrated
+        assert (loaded.calibration_m, loaded.calibration_q) == (3.0, 0.5)
+        np.testing.assert_array_equal(loaded.energy, ds.energy)
+
+
+def test_read_npz_missing_key_raises_value_error(tmp_path):
+    from xrfraw import read_npz, write_npz
+
+    p = tmp_path / "a.txt"
+    write_format_a(p, GRID32, PIXELS)
+    write_npz(read_raw(p, n_channels=16), tmp_path / "ok.npz")
+    with np.load(tmp_path / "ok.npz") as z:
+        keep = {k: v for k, v in z.items() if k != "mask"}
+    broken = tmp_path / "broken.npz"
+    np.savez(broken, **keep)
+    with pytest.raises(ValueError, match="mask"):
+        read_npz(broken)
+
+
 def test_h5_round_trip_calibrated_rebinned(tmp_path):
     p = tmp_path / "a.txt"
     write_format_a(p, GRID32, PIXELS)

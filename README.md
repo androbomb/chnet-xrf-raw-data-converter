@@ -66,8 +66,9 @@ allegato (`with_calibration`); altrimenti l'output è non calibrato (asse
 API:
 
 ```python
-from xrfraw import inspect_raw, read_raw, read_ome, read_fits, with_calibration, rebin, rebin_to
-from xrfraw.io import write_dataset
+from xrfraw import (inspect_raw, read_raw, read_npz, read_h5, read_ome, read_fits,
+                    read_infer_type, write_dataset, write_npz, write_h5,
+                    write_ome, write_fits, with_calibration, rebin, rebin_to)
 
 report = inspect_raw("mappa11.txt")            # validazione, nessuna allocazione
 ds = read_raw("mappa11.txt")                   # (NY, NX, NC) + assi + mask + metadati
@@ -75,6 +76,9 @@ ds = with_calibration(ds, 0.00259259, -0.0355556, provenance="xml")  # conteggi 
 ds = rebin(ds, 2)                              # opzionale, esplicito (sum|mean)
 ds = rebin_to(ds, 2048)                        # opzionale: profondità target
 write_dataset(ds, "mappa11.h5", fmt="h5", compress=4)  # o fmt="npz"/"ome"/"fits"
+write_npz(ds, "mappa11.npz")
+write_h5(ds, "mappa11.h5")
+ds = read_infer_type("mappa11.npz")  # dispatch by supported extension
 read_ome("mappa11.ome.tif")   # round-trip: OME-TIFF -> Dataset (Y, X, C) + metadati (OME-XML XSD 2016-06)
 read_fits("mappa11.fits")     # round-trip: FITS -> Dataset (Y, X, C) + metadati (richiede l'extra [fits])
 ```

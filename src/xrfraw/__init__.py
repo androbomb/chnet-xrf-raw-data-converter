@@ -16,6 +16,11 @@ from .data import inspect_raw, read_raw
 from .fits import read_fits
 from .ome import read_ome
 from .processing import rebin, rebin_to, with_calibration
+from .io import read_h5, read_infer_type, read_npz, write_dataset, write_h5, write_npz
+from .ome import write_ome
+from .fits import write_fits
 
-__all__ = ["Dataset", "__version__", "inspect_raw", "read_fits", "read_ome",
-           "read_raw", "rebin", "rebin_to", "with_calibration"]
+__all__ = ["Dataset", "__version__", "inspect_raw", "read_fits", "read_h5",
+           "read_infer_type", "read_npz", "read_ome", "read_raw", "rebin",
+           "rebin_to", "with_calibration", "write_dataset", "write_fits",
+           "write_h5", "write_npz", "write_ome"]

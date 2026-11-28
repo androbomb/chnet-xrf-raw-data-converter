@@ -57,8 +57,10 @@ uncompressed in 0.1.x).
 ### Python
 
 ```python
-from xrfraw import inspect_raw, read_raw, read_ome, read_fits, with_calibration, rebin, rebin_to
-from xrfraw.io import write_dataset, convert_file
+from xrfraw import (inspect_raw, read_raw, read_npz, read_h5, read_ome, read_fits,
+                    read_infer_type, write_dataset, write_npz, write_h5,
+                    write_ome, write_fits, with_calibration, rebin, rebin_to)
+from xrfraw.io import convert_file
 
 report = inspect_raw("mappa11.txt")   # validation, no allocation
 ds = read_raw("mappa11.txt")          # (NY, NX, NC) + axes + mask + metadata
@@ -66,6 +68,8 @@ ds = with_calibration(ds, 0.00259259, -0.0355556, provenance="xml")  # counts un
 ds = rebin(ds, 2)                     # optional, explicit (sum|mean)
 ds = rebin_to(ds, 2048)               # optional: target depth, sum-only
 write_dataset(ds, "out.h5", fmt="h5") # fmt: "h5" | "npz" | "ome" | "fits"
+write_npz(ds, "out.npz")              # named NPZ writer; write_h5 is equivalent for HDF5
+ds = read_infer_type("out.npz")       # also reads .h5/.hdf5, .ome.tif/.ome.tiff, .fits
 
 # one-liner: raw -> calibrated -> rebinned -> file (same pipeline as CLI/UI)
 ds = convert_file("mappa11.txt", "out/mappa11.fits", fmt="fits", rebin_to=512)

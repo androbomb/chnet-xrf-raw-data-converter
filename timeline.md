@@ -373,3 +373,12 @@ CLI, API Python, sezione read-back con esempi per i 4 formati npz/h5/ome/fits,
 UI, doc) — `pyproject: readme` ora punta a README.en.md (README.md resta IT,
 front page della repo). Bump 0.1.4: lo 0.1.3 e' gia' su TestPyPI con
 metadati IT e non e' sostituibile; 0.1.3 non e' mai andato su PyPI.
+
+## 2026-11-28 — v0.1.5 (API): reader/writer named pubblici per npz/h5 + read_infer_type
+
+API simmetrica: read_npz/read_h5 (Dataset con metadati integrali, energy,
+calibrazione post-rebin; chiave mancante -> ValueError), read_infer_type
+(dispatch per estensione .npz/.h5/.hdf5/.ome.tif(f)/.fits, sconosciuta ->
+ValueError), write_npz/write_h5 named (write_dataset delega),
+write_dataset/write_ome/write_fits a top level. CLI/UI invariati (nessun
+cambio di comportamento). Test: +4; suite 100/100 (96 fast + 4 slow).

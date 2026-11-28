@@ -1,6 +1,6 @@
 [project]
 name = "chnet-xrf-raw-data-converter"
-version = "0.1.4"
+version = "0.1.5"
 description = "raw MA-XRF (Fi MA-XRF, INFN-CHNet) to NPZ/HDF5/OME-TIFF/FITS converter: faithful event cube (y, x, channel), energy calibration as attachment, acquisition mask"
 readme = "README.en.md"
 requires-python = ">=3.12,<3.14"

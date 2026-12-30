@@ -40,7 +40,8 @@ def stream_lines(pixels, *, dup_first_x=False, dangling_eof_x=None):
     return lines
 
 
-def write_format_a(path, grid, pixels, *, m=1.5, q=-0.25, velocity=8000,
+def write_format_a(path, grid, pixels, *, m: float | str = 1.5, q: float | str = -0.25,
+                   velocity=8000,
                    dup_first_x=False, dangling_eof_x=None):
     x_min, x_max, x_step, y_min, y_max, y_step = grid
     lines = [

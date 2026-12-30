@@ -29,6 +29,21 @@ def test_read_orientation_and_counts(tmp_path):
     assert ds.metadata["units_status"] == "assumed"
 
 
+def test_empty_infile_calibration_is_ignored(tmp_path):
+    p = tmp_path / "s.a.txt"
+    write_format_a(p, GRID32, PIXELS, m="", q="")
+    ds = read_raw(p)  # must not crash on empty in-file calibration
+    assert "known_calibration" not in ds.metadata and not ds.calibrated
+    r = inspect_raw(p)
+    assert r["ok"] and r["metadata"]["m"] is None and r["metadata"]["q"] is None
+    # External metadata remains the way to calibrate it.
+    pj = tmp_path / "meta.json"
+    pj.write_text(json.dumps({"calibration": {"m": 2.0, "q": -1.0}}))
+    ds2 = read_raw(p, metadata=pj)
+    assert ds2.metadata["known_calibration"] == \
+        {"m": 2.0, "q": -1.0, "provenance": "external"}
+
+
 def test_inspect_format_a(tmp_path):
     p = tmp_path / "s.a.txt"
     write_format_a(p, GRID32, PIXELS)

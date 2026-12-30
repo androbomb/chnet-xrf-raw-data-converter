@@ -30,7 +30,8 @@ def parse_xml_header(lines: list[str]) -> dict:
         m = _FIELD_RE.match(line)
         if m:
             name, value = m.group(1), m.group(2)
-            raw[f"{section}.{name}" if section else name] = _to_number(value)
+            if value.strip():  # empty/whitespace field = absent (no calibration, no grid value)
+                raw[f"{section}.{name}" if section else name] = _to_number(value)
             continue
         m = _OPEN_RE.match(line)
         if m:

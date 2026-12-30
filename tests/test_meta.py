@@ -47,6 +47,25 @@ def test_parse_xml_header_no_calibration():
     assert meta["m"] is None and meta["q"] is None and meta["grid"] is None
 
 
+def test_parse_xml_header_empty_calibration_is_absent():
+    lines = [l.replace("0.00259259", "").replace("-0.0355556", "")
+             for l in HEADER_LINES]
+    meta = parse_xml_header(lines)
+    # Empty in-file calibration = no calibration (same as missing fields).
+    assert meta["m"] is None and meta["q"] is None
+    assert meta["grid"] is not None  # grid unaffected
+    assert "calibration.calibration_keV/ch" not in meta["raw"]
+    assert "calibration.calibration_Offset" not in meta["raw"]
+
+
+def test_merge_external_adopts_over_empty_infile():
+    lines = [l.replace("0.00259259", "").replace("-0.0355556", "")
+             for l in HEADER_LINES]
+    base = parse_xml_header(lines)
+    merged = merge_metadata(base, {"calibration": {"m": 2.0, "q": -1.0}})
+    assert merged["m"] == 2.0 and merged["q"] == -1.0
+
+
 def test_merge_external_fills_missing():
     merged = merge_metadata({"raw": {}}, {"calibration": {"m": 2.0, "q": -1.0}})
     assert merged["m"] == 2.0 and merged["q"] == -1.0
